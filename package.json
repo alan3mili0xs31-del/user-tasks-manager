@@ -1,0 +1,20 @@
+{
+  "name": "appointment-manager-app",
+  "version": "1.0.0",
+  "description": "This a simple app to manage appointments",
+  "homepage": "https://github.com/alan3mili0xs31-del/appointment-manager#readme",
+  "bugs": {
+    "url": "https://github.com/alan3mili0xs31-del/appointment-manager/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alan3mili0xs31-del/appointment-manager.git"
+  },
+  "license": "MIT",
+  "author": "Alan Olaya Toscano <alan3mili0xs31@gmail.com>",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
