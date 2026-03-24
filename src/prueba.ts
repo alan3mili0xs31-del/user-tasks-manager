@@ -1,4 +1,4 @@
-import { UserService } from "./services/user.service.js";
+import { AuthService } from "./services/auth.service.js";
 import { type CreateUserDTO } from "./dtos/user.dtos.js";
 import { UserMemoryRepo } from "./repositories/user.repo.js";
 import { AccessTokenProvider } from "./services/access-token-provider.js";
@@ -8,13 +8,13 @@ import { AccessTokenProvider } from "./services/access-token-provider.js";
     password: 'helloworld'
   };
 
-  const service = new UserService(new UserMemoryRepo());
+  const service = new AuthService(new UserMemoryRepo());
 
   try {
     const newUser = await service.register(data);
     // console.log(newUser);
 
-    data.username = 'allison01';
+
     const newUser2 = await service.register(data);
     console.log(newUser2);
 
@@ -28,4 +28,4 @@ import { AccessTokenProvider } from "./services/access-token-provider.js";
     console.log((error as Error).message);
   }
 
-})()
+})

@@ -12,14 +12,14 @@ interface TokenConfig {
 export class AccessTokenProvider {
   generateToken(payload: User) {
     return new Promise<string>((resolve, reject) => {
-      jwt.sign(payload, envConfig.secret, { expiresIn: 120, algorithm: 'HS256'}, (err, token) => {
+      jwt.sign(payload, envConfig.secret, { expiresIn: '1h', algorithm: 'HS256'}, (err, token) => {
         if (err !== null)
           reject(err);
         resolve(token as string);
       });
     })
   }
-
+  /*
   decodeToken(token: string) {
     return new Promise<JwtPayload>((resolve, reject) => {
       jwt.verify(token, envConfig.secret, (err, decoded) => {
@@ -28,5 +28,8 @@ export class AccessTokenProvider {
         resolve(decoded as JwtPayload);
       });
     })
+  }*/
+  decodeToken(token: string) {
+    return jwt.verify(token, envConfig.secret);
   }
 }

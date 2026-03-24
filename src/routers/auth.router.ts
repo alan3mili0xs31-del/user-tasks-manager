@@ -1,5 +1,5 @@
 import { Router, json } from 'express';
-import { register, login } from '../controllers/user-controller.js';
+import { register, login } from '../controllers/auth-controller.js';
 
 // Router in which i'll model home route
 const authRouter = Router();

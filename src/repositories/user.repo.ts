@@ -20,6 +20,10 @@ export class UserMemoryRepo implements IUserRepo  {
     return this.users.find(user => user.username === username);
   }
 
+  getById(id: number) {
+    return this.users.find(user => user.id === id);
+  }
+
   update(changes: User) {
     const userIndex = this.users.findIndex(user => user.id === changes.id);
     this.users[userIndex] = changes;

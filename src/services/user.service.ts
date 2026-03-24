@@ -1,56 +1,33 @@
-import type { CreateUserDTO } from '../dtos/user.dtos.js';
-import { type IUserRepo } from '../interfaces/user-repo.interface.js';
-import { type User } from '../models/user.model.js';
-import { AccessTokenProvider } from './access-token-provider.js';
-import { PasswordHasher } from './password-hashing.service.js';
+import type { CreateUserDTO, GetUserDetailsDTO, UpdateUserDTO } from "../dtos/user.dtos.js";
+// import type { GetUserDTO } from "../dtos/user.dtos.js";
+// import type { UpdateUserDTO } from "../dtos/user.dtos.js";
+// import { type User } from "../models/user.model.js";
+import type { IUserRepo } from "../interfaces/user-repo.interface.js";
+import type { User } from "../models/user.model.js";
 
 export class UserService {
-  private passwordHasher = new PasswordHasher();
-  private accessTokenProvider = new AccessTokenProvider();
-  constructor(
-    private readonly userRepo: IUserRepo
+  constructor (
+    private readonly _userRepo: IUserRepo
   ) {}
 
-  async register(dto: CreateUserDTO) {
-    await this.validateUserNotRegistredYet(dto.username);
-    const hashedPassword = await this.passwordHasher.hash(dto.password);
-    const newUser: User = {
-      id: this.userRepo.getNextId(),
-      username: dto.username,
-      password: hashedPassword,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    };
-    return this.userRepo.save(newUser);
+  getAll() {
+    return this._userRepo.getAll();
   }
 
-  async login(dto: CreateUserDTO) {
-    const match = await this.find(dto.username);
-    this.verifyPassword(dto.password, match.password);
-    const token = await this.accessTokenProvider.generateToken(match);
-    return token;
-  }
-
-  private async find(username: string) {
-    const match = this.userRepo.find(username);
+  getById(id: User['id']) {
+    const match = this._userRepo.getById(id);
     if (match === undefined)
-      throw new Error('Username or password do not match.');
-    return match as User;
+      throw new Error('User not found.');
+    return match;
   }
 
-  private async verifyPassword(password: string, hash: string) {
-    const doesMatch = await this.passwordHasher.verify(password, hash);
-    if (!doesMatch)
-      throw new Error('Username or password do not match.');
+  delete(id: User['id']) {
+    return this._userRepo.delete(id);
   }
 
-  private async validateUserNotRegistredYet(username: string) {
-    const match = this.userRepo.find(username);
-    if (match !== undefined)
-      throw new Error('Username provided is already in use.');
-  }
-
-  async findAll(){
-    return this.userRepo.getAll();
+  update(id: number, changes: UpdateUserDTO) {
+    let user = this.getById(id);
+    const updated: User = {...user, ...changes, updatedAt: new Date()};
+    return this._userRepo.update(updated);
   }
 }
