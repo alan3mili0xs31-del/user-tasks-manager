@@ -1,13 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import { accessTokenProvider } from "../global/global-vars.js";
 import type { JwtPayload } from "jsonwebtoken";
-import type { User } from "../models/user.model.js";
+import {AuthUserDTOSchema, type AuthUserDTO} from '../dtos/user.dtos.js';
 
 export interface AuthRequest extends Request {
-  user?: AuthUser;
+  user?: AuthUserDTO;
 }
-
-export interface AuthUser extends Pick<User, 'id' | 'username'>{}
 
 const auth = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers['authorization'];
@@ -17,22 +15,17 @@ const auth = async (req: AuthRequest, res: Response, next: NextFunction) => {
   }
 
   const token = authHeader.split(' ')[1] as string;
-  console.log(token);
 
   try {
     // throw an error if it is not valid
-    console.log('Hello');
-    const decoded = accessTokenProvider.decodeToken(token) as AuthUser;
+    const decoded = accessTokenProvider.decodeToken(token);
     console.log(decoded);
-    req.user = {
-      id: decoded['id'],
-      username: decoded['username']
-    };
-
+    const parsed = AuthUserDTOSchema.parse(decoded);
+    req.user = parsed;
     next();
   }
   catch (error) {
-    res.status(401).json({error: 'Invalid access token.'});
+    res.status(401).json(error/*{error: 'Invalid access token.'}*/);
   }
 }
 

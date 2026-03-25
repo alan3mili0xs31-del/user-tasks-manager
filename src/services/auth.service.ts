@@ -26,7 +26,7 @@ export class AuthService {
 
   async login(dto: CreateUserDTO) {
     const match = await this.find(dto.username);
-    this.verifyPassword(dto.password, match.password);
+    await this.verifyPassword(dto.password, match.password);
     const token = await this.accessTokenProvider.generateToken(match);
     return token;
   }

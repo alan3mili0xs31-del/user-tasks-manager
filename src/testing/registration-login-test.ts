@@ -1,5 +1,5 @@
 import axios, {AxiosError} from 'axios';
-import type { User } from './models/user.model.js';
+import type { User } from './../models/user.model.js';
   export const testRegister = async () => {
     const createResult = await axios.post<User>('http://localhost:3500/api/v1/auth/registration',
       JSON.stringify({username: 'allison02', password: 'uwuuuwuw'}), {
@@ -31,4 +31,4 @@ import type { User } from './models/user.model.js';
     //console.log(Object.keys(error as object));
     console.log((error as AxiosError).response?.data ?? 'Who knows');
   }
-  })();
+  });

@@ -1,12 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
-import type { CreateTaskDTO, GetTaskDTO, UpdateTaskDTO } from "../dtos/task.dtos.js";
 import { taskService } from "../global/global-vars.js";
 import type { AuthRequest } from "../middlewares/auth.middleware.js";
-import type { User } from "../models/user.model.js";
+import { CreateTaskDTOSchema, GetTaskSchema, UpdateTaskDTOSchema } from '../dtos/task.dtos.js';
+import { GetUserSchema } from "../dtos/user.dtos.js";
 
 export const getTasksController = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const userId = req.user?.id as User['id'];
+    const userId = GetUserSchema.parse(req.user).id;
     const tasks = taskService.getAllByUserId(userId);
     res.status(200).json({data: tasks, message: "Here's your list of tasks"});
   }
@@ -17,9 +17,12 @@ export const getTasksController = async (req: AuthRequest, res: Response, next: 
 
 export const getTaskController = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const taskId = parseInt(req.params.taskId as string);
-    const userId = req.user?.id ?? -1;
+    // validated by zod schema
+    const { taskId } = GetTaskSchema.parse(req.params);
+    const userId = GetUserSchema.parse(req.user).id;
+    
     taskService.belongsToUser(taskId, userId);
+    
     const task = taskService.getById(taskId);
     res.status(200).json({data: task, message: "Here's your task's details"});
   }
@@ -30,9 +33,10 @@ export const getTaskController = async (req: AuthRequest, res: Response, next: N
 
 export const createTaskController = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const {title, description} = req.body as CreateTaskDTO;
-    const userId = req.user?.id ?? -1;
-    const task = taskService.create({title, description, userId});
+    const userId = GetUserSchema.parse(req.user).id;
+    const parsed = CreateTaskDTOSchema.parse({...req.body, userId});
+
+    const task = taskService.create(parsed);
     res.status(201).json({data: task, message: "New task created"});
   }
   catch (error) {
@@ -42,9 +46,11 @@ export const createTaskController = async (req: AuthRequest, res: Response, next
 
 export const deleteTaskController = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const taskId = parseInt(req.params.taskId as string);
-    const userId = req.user?.id ?? -1;
+    const { taskId } = GetTaskSchema.parse(req.params);
+    const userId = GetUserSchema.parse(req.user).id;
+
     taskService.belongsToUser(taskId, userId);
+
     const wasDeleted = taskService.delete(taskId);
     res.status(200).json({data: wasDeleted});
   } catch (error) {
@@ -54,11 +60,13 @@ export const deleteTaskController = async (req: AuthRequest, res: Response, next
 
 export const updateTaskController = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const taskId = parseInt(req.params.taskId as string);
-    const data = req.body as UpdateTaskDTO;
-    const userId = req.user?.id ?? -1;
+    const { taskId } = GetTaskSchema.parse(req.params);
+    const userId = GetUserSchema.parse(req.user).id;
+    
     taskService.belongsToUser(taskId, userId);
-    const updApmt = taskService.update(taskId, data);
+    const parsed = UpdateTaskDTOSchema.parse(req.body);
+    
+    const updApmt = taskService.update(taskId, parsed);
     res.status(201).json({data: updApmt, messasge: "Task updated!"});
   } catch (error) {
     next(error);

@@ -1,5 +1,5 @@
 import axios, {AxiosError} from 'axios';
-import type { User } from './models/user.model.js';
+import type { User } from './../models/user.model.js';
 
 export const token = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJhbGFuMDEiLCJwYXNzd29yZCI6IiQyYiQxMCRmajFFUUl1Llp3NFowaWtCY0ROcnRlTTcyRG5maVpkT1hINVRqdTkzVjZFTkVxbjNwWG4vMiIsImNyZWF0ZWRBdCI6IjIwMjYtMDMtMjFUMDI6MDg6NDYuNzM3WiIsInVwZGF0ZWRBdCI6IjIwMjYtMDMtMjFUMDI6MDg6NDYuNzM3WiIsImlhdCI6MTc3NDA1ODk0NSwiZXhwIjoxNzc0MDYyNTQ1fQ.SVP4zjyvNbvfoAV3FNYUzra6_qAnOhLdDFK-ZyEYruE';
 
@@ -27,4 +27,4 @@ export const token = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidX
     //console.log(Object.keys(error as object));
     console.log((error as AxiosError).response?.data ?? 'Who knows');
   }
-  })();
+  });

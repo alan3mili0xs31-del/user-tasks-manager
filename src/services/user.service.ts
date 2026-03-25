@@ -4,8 +4,10 @@ import type { CreateUserDTO, GetUserDetailsDTO, UpdateUserDTO } from "../dtos/us
 // import { type User } from "../models/user.model.js";
 import type { IUserRepo } from "../interfaces/user-repo.interface.js";
 import type { User } from "../models/user.model.js";
+import { PasswordHasher } from "./password-hashing.service.js";
 
 export class UserService {
+  private passwordHasher = new PasswordHasher();
   constructor (
     private readonly _userRepo: IUserRepo
   ) {}
@@ -15,19 +17,28 @@ export class UserService {
   }
 
   getById(id: User['id']) {
-    const match = this._userRepo.getById(id);
-    if (match === undefined)
-      throw new Error('User not found.');
-    return match;
+    const match = this.findUser(id);
+    return match as GetUserDetailsDTO;
   }
 
   delete(id: User['id']) {
     return this._userRepo.delete(id);
   }
 
-  update(id: number, changes: UpdateUserDTO) {
-    let user = this.getById(id);
-    const updated: User = {...user, ...changes, updatedAt: new Date()};
+  async update(id: number, changes: UpdateUserDTO) {
+    let user = this.findUser(id);
+    const updated: User = {
+      ...user, 
+      ...(changes.username !== undefined && { username: changes.username }),
+      ...(changes.password !== undefined && { password: await this.passwordHasher.hash(changes.password) }),
+      updatedAt: new Date()};
     return this._userRepo.update(updated);
+  }
+
+  private findUser(id: number){
+    const match = this._userRepo.getById(id);
+    if (match === undefined)
+      throw new Error('User not found.');
+    return match as User;
   }
 }

@@ -32,11 +32,9 @@ export class TaskService {
     return tasksMapped;
   }
 
-  getById(id: Task['id']): Task {
+  getById(id: Task['id']) {
     const task = this._taskRepo.find(id);
-    if (task === undefined)
-      throw new Error('Task not found.');
-    return task;
+    return task as GetTaskDTO;
   }
 
   delete(id: Task['id']) {
@@ -44,14 +42,26 @@ export class TaskService {
   }
 
   update(id: Task['id'], changes: UpdateTaskDTO) {
-    let task = this.getById(id);
-    const updated: Task = {...task, ...changes, updatedAt: new Date()};
+    let task = this.findTask(id);
+    const updated: Task = {
+      ...task, 
+      ...(changes.description !== undefined && { description: changes.description }),
+      ...(changes.status !== undefined && { status: changes.status }),
+      ...(changes.title !== undefined && { title: changes.title }),
+      updatedAt: new Date()};
     return this._taskRepo.update(updated);
   }
 
   belongsToUser(taskId: Task['id'], userId: User['id']) {
-    const task = this.getById(taskId);
+    const task = this.findTask(taskId);
     if (task.user.id !== userId)
       throw new Error('This task does not belongs to specified user.');
+  }
+
+  private findTask(id: number){
+    const task = this._taskRepo.find(id);
+    if (task === undefined)
+      throw new Error('Task not found.');
+    return task;
   }
 }

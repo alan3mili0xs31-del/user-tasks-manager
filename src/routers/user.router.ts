@@ -9,7 +9,8 @@ userRouter.use(auth);
 userRouter.use(json());
 
 userRouter.route('/')
-.get(getUsersController);
+.get(getUsersController)
+.patch(updateUserController);
 
 userRouter.route('/profile')
 .get(getUserController)

@@ -1,7 +1,7 @@
-import { AuthService } from "./services/auth.service.js";
-import { type CreateUserDTO } from "./dtos/user.dtos.js";
-import { UserMemoryRepo } from "./repositories/user.repo.js";
-import { AccessTokenProvider } from "./services/access-token-provider.js";
+import { AuthService } from "./../services/auth.service.js";
+import { type CreateUserDTO } from "./../dtos/user.dtos.js";
+import { UserMemoryRepo } from "./../repositories/user.repo.js";
+import { AccessTokenProvider } from "./../services/access-token-provider.js";
 (async ()=>{
   const data: CreateUserDTO = {
     username: 'alan012',

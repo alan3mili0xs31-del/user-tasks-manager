@@ -1,8 +1,7 @@
 import axios, {AxiosError} from 'axios';
-import type { User } from './models/user.model.js';
-import { TaskStatus, type Task } from './models/task.model.js';
+import { TaskStatus, type Task } from './../models/task.model.js';
 import { testLogin, testRegister } from './registration-login-test.js';
-import type { CreateTaskDTO } from './dtos/task.dtos.js';
+import type { CreateTaskDTO } from './../dtos/task.dtos.js';
 import { describe } from 'node:test';
 
 const token1 = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJhbGFuMDEiLCJwYXNzd29yZCI6IiQyYiQxMCRaUzZFcEc0ZEpRbmw0SldsazJmN2dleFVQVWo3MDkyT21wMmNvUWVCdEt0QUtXOTdFLnlzQyIsImNyZWF0ZWRBdCI6IjIwMjYtMDMtMjFUMDM6Mjk6MjYuOTI3WiIsInVwZGF0ZWRBdCI6IjIwMjYtMDMtMjFUMDM6Mjk6MjYuOTI3WiIsImlhdCI6MTc3NDA2Mzc2NiwiZXhwIjoxNzc0MDY3MzY2fQ.t3UljgD7xzFZx-E4LP4FIiZ6bAI0PtaHev7QAxynlK0';
@@ -79,4 +78,4 @@ const token2 = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwidXNlcm5h
     //console.log(Object.keys(error as object));
     console.log((error as AxiosError).response?.data ?? 'Who knows');
   }
-  })();
+  });

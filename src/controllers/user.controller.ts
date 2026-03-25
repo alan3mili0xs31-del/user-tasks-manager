@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
-import type { UpdateUserDTO } from "../dtos/user.dtos.js";
+import { UpdateUserDTOSchema } from "../dtos/user.dtos.js";
 import { userService } from "../global/global-vars.js";
 import type { AuthRequest } from "../middlewares/auth.middleware.js";
-import type { User } from "../models/user.model.js";
+import {GetUserSchema} from '../dtos/user.dtos.js';
 
 export const getUsersController = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -16,7 +16,7 @@ export const getUsersController = async (req: Request, res: Response, next: Next
 
 export const getUserController = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const userId = req.user?.id as User['id'];
+    const userId = GetUserSchema.parse(req.user).id;
     const user = userService.getById(userId);
     res.status(200).json({data: user});
   }
@@ -25,9 +25,9 @@ export const getUserController = async (req: AuthRequest, res: Response, next: N
   }
 };
 
-export const deleteUserController = async (req: Request, res: Response, next: NextFunction) => {
+export const deleteUserController = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const userId = parseInt(req.params.userId as string);
+    const userId = GetUserSchema.parse(req.user).id;
     const wasDeleted = userService.delete(userId);
     res.status(200).json({data: wasDeleted});
   } catch (error) {
@@ -35,11 +35,11 @@ export const deleteUserController = async (req: Request, res: Response, next: Ne
   }
 }
 
-export const updateUserController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const userId = parseInt(req.params.userId as string);
-    const data = req.body as UpdateUserDTO;
-    const updApmt = userService.update(userId, data);
+export const updateUserController = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try { 
+    const userId = GetUserSchema.parse(req.user).id;
+    const changes = UpdateUserDTOSchema.parse(req.body);
+    const updApmt = await userService.update(userId, changes);
     res.status(201).json({data: updApmt});
   } catch (error) {
     next(error);
