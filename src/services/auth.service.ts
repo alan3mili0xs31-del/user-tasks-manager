@@ -1,4 +1,5 @@
 import type { CreateUserDTO } from '../dtos/user.dtos.js';
+import UnauthorizedException from '../exceptions/auth.exception.js';
 import { type IUserRepo } from '../interfaces/user-repo.interface.js';
 import { type User } from '../models/user.model.js';
 import { AccessTokenProvider } from './access-token-provider.js';
@@ -34,19 +35,19 @@ export class AuthService {
   private async find(username: string) {
     const match = this.userRepo.find(username);
     if (match === undefined)
-      throw new Error('Username or password do not match.');
+      throw new UnauthorizedException('Username or password do not match.', 401);
     return match as User;
   }
 
   private async verifyPassword(password: string, hash: string) {
     const doesMatch = await this.passwordHasher.verify(password, hash);
     if (!doesMatch)
-      throw new Error('Username or password do not match.');
+      throw new UnauthorizedException('Username or password do not match.', 401);
   }
 
   private async validateUserNotRegistredYet(username: string) {
     const match = this.userRepo.find(username);
     if (match !== undefined)
-      throw new Error('Username provided is already in use.');
+      throw new UnauthorizedException('Username provided is already in use.', 409);
   }
 }

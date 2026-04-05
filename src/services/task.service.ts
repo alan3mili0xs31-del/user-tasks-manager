@@ -5,6 +5,7 @@ import { TaskStatus, type Task } from "../models/task.model.js";
 import type { ITaskRepo } from "../interfaces/task-repo.interface.js";
 import type { User } from "../models/user.model.js";
 import { userService } from "../global/global-vars.js";
+import TaskException from "../exceptions/task.exception.js";
 
 export class TaskService {
   constructor (
@@ -44,7 +45,7 @@ export class TaskService {
   update(id: Task['id'], changes: UpdateTaskDTO) {
     let task = this.findTask(id);
     const updated: Task = {
-      ...task, 
+      ...task,
       ...(changes.description !== undefined && { description: changes.description }),
       ...(changes.status !== undefined && { status: changes.status }),
       ...(changes.title !== undefined && { title: changes.title }),
@@ -55,13 +56,13 @@ export class TaskService {
   belongsToUser(taskId: Task['id'], userId: User['id']) {
     const task = this.findTask(taskId);
     if (task.user.id !== userId)
-      throw new Error('This task does not belongs to specified user.');
+      throw new TaskException('This task does not belongs to specified user.', 403);
   }
 
   private findTask(id: number){
     const task = this._taskRepo.find(id);
     if (task === undefined)
-      throw new Error('Task not found.');
+      throw new TaskException('Task not found.', 404);
     return task;
   }
 }

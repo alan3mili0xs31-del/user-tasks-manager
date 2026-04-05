@@ -2,6 +2,7 @@ import {Router} from 'express';
 import { getUsersController, getUserController, deleteUserController, updateUserController } from '../controllers/user.controller.js';
 import {json} from 'express';
 import auth from '../middlewares/auth.middleware.js';
+import {customAppErrorHandler} from './../middlewares/error-handler.middleware.js';
 
 const userRouter = Router();
 
@@ -13,7 +14,6 @@ userRouter.route('/')
 .patch(updateUserController);
 
 userRouter.route('/profile')
-.get(getUserController)
-//
+.get(getUserController);
 
 export default userRouter;

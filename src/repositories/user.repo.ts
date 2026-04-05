@@ -8,7 +8,6 @@ export class UserMemoryRepo implements IUserRepo  {
   save(newUser: User) {
     this.users.push(newUser);
     ++this.currId;
-    console.log('list of users', this.users);
     return newUser;
   }
 
